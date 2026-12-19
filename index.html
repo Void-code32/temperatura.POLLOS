@@ -3,35 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CONTROL DE TEMPERATURA - Galpón</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
-
+  <title>Control Temp - Galpón · SBR Edition</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#047857">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      /* Cambia 'TU_FUENTE' por el nombre exacto de tu fuente de Google Fonts */
-      --font-app: 'EB Garamond', Georgia, serif;
-
-      /* Paleta Morado Metal */
-      --bg: #efedf5;
-      --glass-bg-strong: rgba(255, 255, 255, 0.80);
+      --bg: #eef5f2;
+      --glass-bg-strong: rgba(255, 255, 255, 0.78);
       --glass-input: rgba(255, 255, 255, 0.72);
-      --glass-border: rgba(88, 28, 135, 0.18);
-      --glass-border-hi: rgba(126, 34, 206, 0.36);
-      --glass-shine: inset 0 1px 1px rgba(255, 255, 255, 0.90), inset 0 -1px 1px rgba(30, 15, 48, 0.05);
+      --glass-border: rgba(15, 118, 110, 0.16);
+      --glass-border-hi: rgba(16, 185, 129, 0.34);
+      --glass-shine: inset 0 1px 1px rgba(255, 255, 255, 0.88), inset 0 -1px 1px rgba(15, 23, 42, 0.04);
 
-      --metal-glass: linear-gradient(145deg, rgba(233, 213, 255, 0.72) 0%, rgba(216, 180, 254, 0.48) 52%, rgba(243, 232, 255, 0.78) 100%);
-      --metal-border: rgba(107, 33, 168, 0.28);
-      --metal-accent: #581c87;
-      --sbr-gold: #7e22ce;
+      --mint-glass: linear-gradient(145deg, rgba(209, 250, 229, 0.76) 0%, rgba(167, 243, 208, 0.54) 55%, rgba(236, 253, 245, 0.72) 100%);
+      --mint-border: rgba(5, 150, 105, 0.24);
+      --mint-accent: #047857;
+      --sbr-gold: #b45309;
 
-      --text: #1e132d;
-      --muted: #5e5070;
-      --sbr-grad: linear-gradient(120deg, #3b0764 0%, #6b21a8 38%, #9333ea 72%, #64748b 100%);
-      --sbr-btn: linear-gradient(135deg, #4c1d95 0%, #6d28d9 48%, #52525b 100%);
+      --text: #0f2421;
+      --muted: #4b6560;
+      --sbr-grad: linear-gradient(120deg, #047857 0%, #0d9488 42%, #7c3aed 78%, #b45309 100%);
+      --sbr-btn: linear-gradient(135deg, #059669 0%, #0d9488 52%, #6d28d9 100%);
       --ok-bg: rgba(16, 185, 129, 0.16);
       --ok-tx: #065f46;
       --hi-bg: rgba(244, 63, 94, 0.15);
@@ -40,10 +33,7 @@
       --lo-tx: #075985;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      font-family: var(--font-app);
-    }
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
 
     body {
       margin: 0;
@@ -56,14 +46,14 @@
     }
 
     .ambient-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .orb { position: absolute; border-radius: 999px; filter: blur(95px); opacity: 0.45; }
-    .orb-1 { width: 480px; height: 480px; top: -160px; left: -120px; background: #c084fc; }
-    .orb-2 { width: 520px; height: 520px; top: -120px; right: -150px; background: #94a3b8; }
-    .orb-3 { width: 440px; height: 440px; bottom: -170px; left: 28%; background: #d8b4fe; opacity: 0.38; }
+    .orb { position: absolute; border-radius: 999px; filter: blur(95px); opacity: 0.42; }
+    .orb-1 { width: 480px; height: 480px; top: -160px; left: -120px; background: #6ee7b7; }
+    .orb-2 { width: 520px; height: 520px; top: -120px; right: -150px; background: #c4b5fd; }
+    .orb-3 { width: 440px; height: 440px; bottom: -170px; left: 28%; background: #fde68a; opacity: 0.36; }
 
     .spin-emblem {
       position: fixed; right: -90px; bottom: -90px;
-      width: 390px; height: 390px; opacity: 0.12;
+      width: 390px; height: 390px; opacity: 0.11;
       pointer-events: none; z-index: 0;
     }
 
@@ -71,22 +61,22 @@
 
     .soft-glass {
       position: relative;
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.76) 0%, rgba(241, 237, 248, 0.50) 100%);
-      backdrop-filter: blur(36px) saturate(145%) contrast(98%);
-      -webkit-backdrop-filter: blur(36px) saturate(145%) contrast(98%);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      box-shadow: var(--glass-shine), 0 12px 32px rgba(46, 16, 101, 0.08);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.44) 100%);
+      backdrop-filter: blur(36px) saturate(150%) contrast(98%);
+      -webkit-backdrop-filter: blur(36px) saturate(150%) contrast(98%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: var(--glass-shine), 0 12px 32px rgba(15, 36, 33, 0.06);
       border-radius: 24px;
       overflow: hidden;
     }
 
     .mint-glass {
       position: relative;
-      background: var(--metal-glass);
+      background: var(--mint-glass);
       backdrop-filter: blur(38px) saturate(155%);
       -webkit-backdrop-filter: blur(38px) saturate(155%);
-      border: 1px solid var(--metal-border);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.92), 0 14px 34px rgba(88, 28, 135, 0.12);
+      border: 1px solid var(--mint-border);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.92), 0 14px 34px rgba(5, 150, 105, 0.09);
       border-radius: 24px;
       overflow: hidden;
     }
@@ -96,8 +86,8 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.58), transparent 60%);
-      opacity: 0.78;
+      background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.55), transparent 60%);
+      opacity: 0.75;
     }
 
     .soft-glass > *, .mint-glass > * { position: relative; z-index: 1; }
@@ -110,101 +100,50 @@
       height: 3px;
       background: repeating-linear-gradient(
         90deg,
-        #581c87 0 28px,
-        #94a3b8 28px 36px,
-        #7e22ce 36px 64px,
-        #475569 64px 72px
+        #059669 0 28px,
+        #d97706 28px 36px,
+        #0d9488 36px 64px,
+        #7c3aed 64px 72px
       );
-      opacity: 0.85;
+      opacity: 0.75;
       z-index: 2;
     }
 
     header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 20px;
-      padding: 26px 30px;
-      min-height: 112px;
-      margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 14px; padding: 18px 22px; margin-bottom: 14px;
     }
 
-    .brand-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     h1 {
-      margin: 0;
-      font-size: clamp(1.95rem, 3.2vw, 2.55rem);
-      font-weight: 800;
-      line-height: 1.08;
-      letter-spacing: -0.015em;
-      text-transform: uppercase;
-      background: var(--sbr-grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      margin: 0; font-size: 1.48rem; font-weight: 800; letter-spacing: -0.025em;
+      background: var(--sbr-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
 
     .sbr-tag {
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 6px 14px;
-      border-radius: 999px;
-      color: var(--metal-accent);
-      background: rgba(243, 232, 255, 0.85);
-      border: 1px solid rgba(107, 33, 168, 0.30);
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 999px; color: var(--sbr-gold);
+      background: rgba(254, 243, 199, 0.75); border: 1px solid rgba(180, 83, 9, 0.28);
     }
 
-    .status {
-      font-size: 1rem;
-      color: var(--muted);
-      margin-top: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: #7e22ce;
-      box-shadow: 0 0 10px rgba(126, 34, 206, 0.65);
-      display: inline-block;
-    }
+    .status { font-size: 0.8rem; color: var(--muted); margin-top: 4px; display: flex; align-items: center; gap: 7px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #059669; box-shadow: 0 0 10px rgba(5, 150, 105, 0.65); display: inline-block; }
+    .dot.warn { background: #d97706; box-shadow: 0 0 10px rgba(217, 119, 6, 0.65); }
+    .dot.err { background: #e11d48; box-shadow: 0 0 10px rgba(225, 29, 72, 0.65); }
 
-    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .lote-picker {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 18px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.74);
-      border: 1px solid var(--metal-border);
+      display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 14px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.72); border: 1px solid var(--mint-border);
     }
-    .lote-picker label { margin: 0; font-size: 0.84rem; color: var(--metal-accent); }
-    .lote-picker select {
-      border: none;
-      background: transparent;
-      box-shadow: none;
-      padding: 3px 6px;
-      min-width: 150px;
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-    header button {
-      padding: 12px 22px;
-      font-size: 1rem;
-    }
-    @media (max-width: 720px) {
-      header .controls { width: 100%; justify-content: flex-start; }
-    }
+    .lote-picker label { margin: 0; font-size: 0.7rem; color: var(--mint-accent); }
+    .lote-picker select { border: none; background: transparent; box-shadow: none; padding: 3px 6px; min-width: 126px; font-weight: 700; }
 
     .quick-reg { padding: 17px 22px; margin-bottom: 16px; }
     .quick-reg-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .quick-reg-title { font-size: 0.92rem; font-weight: 800; color: var(--metal-accent); }
+    .quick-reg-title { font-size: 0.92rem; font-weight: 800; color: var(--mint-accent); }
     .preview-inline { display: flex; flex-wrap: wrap; gap: 7px; font-size: 0.77rem; }
-    .pill { padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.74); border: 1px solid var(--metal-border); color: var(--muted); }
+    .pill { padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.72); border: 1px solid var(--mint-border); color: var(--muted); }
     .pill strong { color: var(--text); }
 
     .reg-grid { display: grid; grid-template-columns: 142px 94px 178px 110px 1fr auto; gap: 10px; align-items: end; }
@@ -216,17 +155,18 @@
 
     label { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
     input, select {
-      width: 100%; padding: 9px 12px; border: 1px solid rgba(88, 28, 135, 0.22); border-radius: 15px;
+      width: 100%; padding: 9px 12px; border: 1px solid rgba(15, 118, 110, 0.22); border-radius: 15px;
       font-size: 0.86rem; background: var(--glass-input); color: var(--text);
     }
-    input:focus, select:focus { outline: none; border-color: #7e22ce; box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.16); }
-    input:disabled { opacity: 0.52; cursor: not-allowed; background: rgba(233, 213, 255, 0.45); }
+    input:focus, select:focus { outline: none; border-color: #059669; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16); }
+    input:disabled { opacity: 0.52; cursor: not-allowed; background: rgba(209, 250, 229, 0.45); }
 
     .reg-actions { display: flex; gap: 7px; }
     button { padding: 9px 16px; border: none; border-radius: 999px; font-weight: 600; cursor: pointer; font-size: 0.84rem; white-space: nowrap; }
-    .btn-primary { background: var(--sbr-btn); color: #fff; box-shadow: 0 8px 20px rgba(88, 28, 135, 0.26); }
+    button:disabled { opacity: 0.58; cursor: wait; }
+    .btn-primary { background: var(--sbr-btn); color: #fff; box-shadow: 0 8px 20px rgba(5, 150, 105, 0.24); }
     .btn-sec { background: var(--glass-bg-strong); color: var(--text); border: 1px solid var(--glass-border); }
-    .btn-edt { background: rgba(107, 33, 168, 0.12); color: var(--metal-accent); border: 1px solid rgba(107, 33, 168, 0.28); padding: 5px 11px; font-size: 0.75rem; margin-right: 4px; }
+    .btn-edt { background: rgba(5, 150, 105, 0.12); color: var(--mint-accent); border: 1px solid rgba(5, 150, 105, 0.28); padding: 5px 11px; font-size: 0.75rem; margin-right: 4px; }
     .btn-del { background: rgba(244, 63, 94, 0.12); color: #be123c; border: 1px solid rgba(244, 63, 94, 0.25); padding: 5px 11px; font-size: 0.75rem; }
 
     .dash-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 13px 20px; margin-bottom: 14px; }
@@ -241,9 +181,9 @@
     .table-card h3 { margin: 0 0 12px 0; font-size: 1rem; }
     .table-wrap { overflow-x: auto; border-radius: 16px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 10px 11px; border-bottom: 1px solid rgba(88, 28, 135, 0.10); text-align: center; white-space: nowrap; }
-    th { background: rgba(233, 213, 255, 0.58); color: var(--metal-accent); font-size: 0.74rem; text-transform: uppercase; }
-    tbody tr:hover { background: rgba(255, 255, 255, 0.58); }
+    th, td { padding: 10px 11px; border-bottom: 1px solid rgba(15, 118, 110, 0.10); text-align: center; white-space: nowrap; }
+    th { background: rgba(209, 250, 229, 0.55); color: var(--mint-accent); font-size: 0.74rem; text-transform: uppercase; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.55); }
 
     .badge { padding: 3px 11px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
     .b-ok { background: var(--ok-bg); color: var(--ok-tx); }
@@ -256,20 +196,20 @@
     <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
   </div>
   <svg class="spin-emblem" viewBox="0 0 400 400" fill="none" aria-hidden="true">
-    <circle cx="200" cy="200" r="175" stroke="#581c87" stroke-width="2" stroke-dasharray="10 8"/>
-    <circle cx="200" cy="200" r="130" stroke="#64748b" stroke-width="2"/>
-    <path d="M200 70 A130 130 0 1 1 92 276 A82 82 0 1 0 248 134 A50 50 0 1 1 168 232" stroke="#7e22ce" stroke-width="3"/>
-    <path d="M200 18 L212 42 L188 42 Z" fill="#64748b"/>
+    <circle cx="200" cy="200" r="175" stroke="#047857" stroke-width="2" stroke-dasharray="10 8"/>
+    <circle cx="200" cy="200" r="130" stroke="#b45309" stroke-width="2"/>
+    <path d="M200 70 A130 130 0 1 1 92 276 A82 82 0 1 0 248 134 A50 50 0 1 1 168 232" stroke="#6d28d9" stroke-width="3"/>
+    <path d="M200 18 L212 42 L188 42 Z" fill="#b45309"/>
   </svg>
 
   <div class="container">
     <header class="mint-glass sbr-ribbon">
       <div>
         <div class="brand-row">
-          <h1 id="tituloApp">CONTROL DE TEMPERATURA</h1>
-          <span class="sbr-tag">SBR · Metal Edition</span>
+          <h1 id="tituloApp">Control Temp</h1>
+          <span class="sbr-tag">SBR · Spin Edition</span>
         </div>
-        <div class="status"><span class="dot"></span><span id="statusMsg">Sincronizando lotes...</span></div>
+        <div class="status"><span class="dot" id="statusDot"></span><span id="statusMsg">Sincronizando lotes...</span></div>
       </div>
       <div class="controls">
         <div class="lote-picker">
@@ -277,7 +217,7 @@
           <select id="selectorLote" onchange="cambiarLote()"><option value="">Cargando...</option></select>
         </div>
         <button class="btn-sec" onclick="nuevoLote()">+ Nuevo lote</button>
-        <button class="btn-sec" onclick="cargarDatos(loteActivo)">Refrescar</button>
+        <button class="btn-sec" id="btnSync" onclick="sincronizarAhora()">Refrescar</button>
       </div>
     </header>
 
@@ -311,7 +251,7 @@
             <input type="text" id="observaciones" placeholder="Cierre del día, manejo, ventilación...">
           </div>
           <div class="reg-actions">
-            <button type="submit" class="btn-primary">Guardar</button>
+            <button type="submit" id="btnGuardar" class="btn-primary">Guardar</button>
             <button type="button" class="btn-sec" onclick="limpiarForm()">Limpiar</button>
           </div>
         </div>
@@ -367,11 +307,14 @@
   </div>
 
   <script>
-    // AQUÍ AGREGAS LA URL DE TU WORKER (sin barra "/" al final)
-    const API_URL = 'https://control.jhonnypolo2021.workers.dev/';
+    // URL de tu Cloudflare Worker (sin "/" al final)
+    const API_URL = 'https://control.jhonnypolo2021.workers.dev';
+    const CACHE_KEY = 'sbr_spin_cache_v1';
+    const QUEUE_KEY = 'sbr_spin_queue_v1';
 
     let registros = [], rangos = [], lotes = [], loteActivo = '';
     let chartProm = null, chartMuestras = null;
+    let sincronizando = false;
 
     document.querySelectorAll('.soft-glass, .mint-glass').forEach(card => {
       card.addEventListener('pointermove', e => {
@@ -382,14 +325,40 @@
     });
 
     if (typeof Chart !== 'undefined') {
-      const appFont = getComputedStyle(document.documentElement).getPropertyValue('--font-app').trim();
-      Chart.defaults.font.family = appFont;
-      Chart.defaults.color = '#5e5070';
-      Chart.defaults.borderColor = 'rgba(88, 28, 135, 0.12)';
+      Chart.defaults.color = '#4b6560';
+      Chart.defaults.borderColor = 'rgba(15, 118, 110, 0.12)';
     }
 
-    const setMsg = t => { document.getElementById('statusMsg').textContent = t; };
+    const setMsg = (t, tipo = '') => {
+      document.getElementById('statusMsg').textContent = t;
+      document.getElementById('statusDot').className = 'dot' + (tipo ? ' ' + tipo : '');
+    };
     const escapeHtml = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const newOpId = () => 'op_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+
+    function hoyISO() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    function leerCache() {
+      try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch { return null; }
+    }
+    function guardarCache(data) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch {}
+    }
+    function leerCola() {
+      try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch { return []; }
+    }
+    function guardarCola(ops) {
+      try { localStorage.setItem(QUEUE_KEY, JSON.stringify(ops)); } catch {}
+      actualizarBotonSync();
+    }
+    function actualizarBotonSync() {
+      const n = leerCola().length;
+      const btn = document.getElementById('btnSync');
+      if (btn) btn.textContent = n > 0 ? `Sincronizar (${n})` : 'Refrescar';
+    }
 
     function sincronizarObservaciones() {
       const esUltima = document.getElementById('horarioCol').value === '7';
@@ -398,91 +367,6 @@
       document.getElementById('obsWrap').style.opacity = esUltima ? '1' : '0.62';
       document.getElementById('obsLabel').textContent = esUltima ? 'Observaciones (cierre — M4)' : 'Observaciones (solo M4 — 6:00 PM)';
       if (!esUltima) input.value = '';
-    }
-
-    async function llamarApi(accion, payload = {}) {
-      if (window.google && google.script && google.script.run) {
-        return new Promise((resolve, reject) => {
-          const runner = google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject);
-          if (accion === 'obtenerDatos') runner.obtenerDatos(payload.lote || '');
-          else if (accion === 'crearPestanaLote') runner.crearPestanaLote(payload.nombre);
-          else if (accion === 'limpiarMuestrasFila') runner.limpiarMuestrasFila(payload.lote, payload.fila);
-          else if (accion === 'guardarMuestra') runner.guardarMuestra(payload.data);
-        });
-      }
-
-      if (!API_URL || API_URL.includes('PEGA_AQUI_LA_URL_DE_TU_WORKER')) {
-        throw new Error('Configura API_URL en index.html con la URL de tu Worker');
-      }
-
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: accion, ...payload })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    }
-
-    function aplicarRespuesta(res) {
-      if (!res) {
-        setMsg('Error: respuesta vacía del servidor');
-        return;
-      }
-      if (res.ok === false) {
-        setMsg('Error de hoja: ' + (res.error || 'No se pudo leer el documento'));
-        return;
-      }
-      registros = Array.isArray(res.registros) ? res.registros : [];
-      rangos = Array.isArray(res.rangos) ? res.rangos : [];
-      lotes = Array.isArray(res.lotes) ? res.lotes : [];
-      loteActivo = res.loteActivo || '';
-
-      const sel = document.getElementById('selectorLote');
-      sel.innerHTML = lotes.length
-        ? lotes.map(l => `<option value="${escapeHtml(l)}" ${l === loteActivo ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')
-        : '<option value="">Sin lotes</option>';
-
-      document.getElementById('tituloApp').textContent = loteActivo ? `CONTROL DE TEMPERATURA · ${loteActivo.toUpperCase()}` : 'CONTROL DE TEMPERATURA';
-      document.getElementById('lblDashLote').textContent = loteActivo ? `Panel de Monitoreo: ${loteActivo}` : 'Panel de Monitoreo';
-      document.getElementById('tituloTabla').textContent = loteActivo ? `Registros de ${loteActivo}` : 'Registros del Lote';
-      document.getElementById('pLote').textContent = loteActivo || '--';
-
-      const cargados = registros.filter(r => r.promedio !== null && r.promedio !== undefined && !Number.isNaN(Number(r.promedio))).length;
-      setMsg(
-        lotes.length
-          ? `Conectado · ${lotes.length} pestañas · ${cargados} días con lectura en ${loteActivo}`
-          : (res.aviso || 'Conectado · Sin pestañas de lote')
-      );
-      renderDashboard();
-    }
-
-    function cargarDatos(lote) {
-      setMsg('Sincronizando con Google Sheets...');
-      llamarApi('obtenerDatos', { lote: lote || '' })
-        .then(aplicarRespuesta)
-        .catch(err => setMsg('Error: ' + (err && err.message ? err.message : err)));
-    }
-
-    function cambiarLote() {
-      const elegido = document.getElementById('selectorLote').value;
-      limpiarForm();
-      cargarDatos(elegido);
-    }
-
-    function nuevoLote() {
-      const nombre = prompt('Nombre de la nueva pestaña de lote (ej: Lote 11):');
-      if (!nombre || !nombre.trim()) return;
-      setMsg(`Creando pestaña "${nombre.trim()}"...`);
-      llamarApi('crearPestanaLote', { nombre: nombre.trim() })
-        .then(res => {
-          aplicarRespuesta(res);
-          limpiarForm();
-          setMsg(`Lote "${res.loteActivo}" creado y seleccionado`);
-        })
-        .catch(err => setMsg('Error: ' + (err && err.message ? err.message : err)));
     }
 
     function buscarRangoPorEdad(edad) {
@@ -509,126 +393,47 @@
       return escapeHtml(estado || '');
     }
 
-    function renderDashboard() {
-      const semFiltro = document.getElementById('filtroSemana').value;
-      const filtrados = registros.filter(r => semFiltro === 'todas' || String(r.semana) === semFiltro);
-      const conProm = filtrados.filter(r => r.promedio !== null && r.promedio !== undefined && !Number.isNaN(Number(r.promedio)));
-      const proms = conProm.map(r => Number(r.promedio));
-      const mins = conProm.map(r => r.min).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v))).map(Number);
-      const maxs = conProm.map(r => r.max).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v))).map(Number);
-      const alertas = conProm.filter(r => /alt|baj/i.test(r.estado || '')).length;
-
-      document.getElementById('kProm').textContent = proms.length ? (proms.reduce((a,b)=>a+b,0)/proms.length).toFixed(1) + ' °C' : '--';
-      document.getElementById('kUlt').textContent = proms.length ? proms[proms.length-1].toFixed(1) + ' °C' : '--';
-      document.getElementById('kMin').textContent = mins.length ? Math.min(...mins).toFixed(1) + ' °C' : '--';
-      document.getElementById('kMax').textContent = maxs.length ? Math.max(...maxs).toFixed(1) + ' °C' : '--';
-      document.getElementById('kDias').textContent = conProm.length;
-      document.getElementById('kAlert').textContent = alertas;
-
-      document.getElementById('tbodyDatos').innerHTML = filtrados.length
-        ? filtrados.map(r => `
-          <tr>
-            <td>${escapeHtml(r.fecha)}</td><td>${escapeHtml(r.edad)}</td><td>${escapeHtml(r.semana)}</td>
-            <td>${r.m1 ?? ''}</td><td>${r.m2 ?? ''}</td><td>${r.m3 ?? ''}</td><td>${r.m4 ?? ''}</td>
-            <td><b>${r.promedio !== null && r.promedio !== undefined ? Number(r.promedio).toFixed(1) : ''}</b></td>
-            <td>${r.objMin ?? ''}${r.objMin !== null && r.objMin !== undefined ? '-' : ''}${r.objMax ?? ''}${r.objMax !== null && r.objMax !== undefined ? '°C' : ''}</td>
-            <td>${badge(r.estado)}</td>
-            <td style="text-align:left;">${escapeHtml(r.observaciones || '')}</td>
-            <td>
-              <button class="btn-edt" onclick="cargarFilaPorId(${r.fila})">Cargar</button>
-              <button class="btn-del" onclick="limpiarFila(${r.fila})">Limpiar</button>
-            </td>
-          </tr>`).join('')
-        : `<tr><td colspan="12" style="color:var(--muted);padding:18px;">Sin registros en ${escapeHtml(loteActivo || 'este lote')} todavía.</td></tr>`;
-
-      if (typeof Chart === 'undefined') return;
-      const labels = conProm.map(r => 'D' + r.edad);
-      if (chartProm) chartProm.destroy();
-      chartProm = new Chart(document.getElementById('chartProm'), {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            { label: 'Promedio (°C)', data: conProm.map(r => r.promedio), borderColor: '#7e22ce', backgroundColor: 'rgba(126,34,206,0.14)', fill: true, tension: 0.36 },
-            { label: 'Obj. Máx', data: conProm.map(r => r.objMax), borderColor: '#64748b', borderDash: [5,5], pointRadius: 0 },
-            { label: 'Obj. Mín', data: conProm.map(r => r.objMin), borderColor: '#a855f7', borderDash: [5,5], pointRadius: 0 }
-          ]
-        },
-        options: { plugins: { title: { display: true, text: 'Promedio Diario vs. Rango Ideal', color: '#1e132d' } } }
-      });
-
-      if (chartMuestras) chartMuestras.destroy();
-      chartMuestras = new Chart(document.getElementById('chartMuestras'), {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            { label: '6:30 AM', data: conProm.map(r => r.m1), borderColor: '#64748b', tension: 0.28 },
-            { label: '10:30 PM', data: conProm.map(r => r.m2), borderColor: '#581c87', tension: 0.28 },
-            { label: '3:00 PM', data: conProm.map(r => r.m3), borderColor: '#9333ea', tension: 0.28 },
-            { label: '6:00 PM', data: conProm.map(r => r.m4), borderColor: '#c084fc', tension: 0.28 }
-          ]
-        },
-        options: { plugins: { title: { display: true, text: 'Comparativo de las 4 Muestras Diarias', color: '#1e132d' } } }
-      });
+    function recalcularFilaLocal(r) {
+      const vals = [r.m1, r.m2, r.m3, r.m4].filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v))).map(Number);
+      r.promedio = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+      r.min = vals.length ? Math.min(...vals) : null;
+      r.max = vals.length ? Math.max(...vals) : null;
+      const edad = Number(r.edad);
+      r.semana = edad ? Math.ceil(edad / 7) : r.semana;
+      const rango = buscarRangoPorEdad(edad);
+      r.objMin = rango ? rango.minIdeal : r.objMin;
+      r.objMax = rango ? rango.maxIdeal : r.objMax;
+      if (r.promedio !== null && r.objMin !== null && r.objMax !== null) {
+        r.estado = r.promedio > r.objMax ? 'Alta' : (r.promedio < r.objMin ? 'Baja' : 'Óptimo');
+      } else {
+        r.estado = '';
+      }
+      return r;
     }
 
-    function cargarFilaPorId(fila) {
-      const r = registros.find(item => item.fila === fila);
-      if (!r) return;
-      document.getElementById('fila').value = r.fila;
-      document.getElementById('fecha').value = r.fecha;
-      document.getElementById('edad').value = r.edad;
-      document.getElementById('temperatura').value = '';
-      document.getElementById('observaciones').value = r.observaciones || '';
-      document.getElementById('formTitle').textContent = `✦ Editando ${loteActivo} · Día ${r.edad} (${r.fecha})`;
-      sincronizarObservaciones();
-      actualizarPreview();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    function aplicarRespuesta(res, desdeCache = false) {
+      if (!res) {
+        setMsg('Error: respuesta vacía del servidor', 'err');
+        return;
+      }
+      if (res.ok === false) {
+        setMsg('Error de hoja: ' + (res.error || 'No se pudo leer el documento'), 'err');
+        return;
+      }
+      const src = (res.snapshot && Array.isArray(res.snapshot.lotes)) ? res.snapshot : res;
+      registros = Array.isArray(src.registros) ? src.registros : [];
+      rangos = Array.isArray(src.rangos) ? src.rangos : [];
+      lotes = Array.isArray(src.lotes) ? src.lotes : [];
+      loteActivo = src.loteActivo || '';
 
-    function limpiarForm() {
-      document.getElementById('tempForm').reset();
-      document.getElementById('fila').value = '';
-      document.getElementById('formTitle').textContent = '✦ Registro rápido de muestra';
-      sincronizarObservaciones();
-      actualizarPreview();
-    }
+      if (!desdeCache) {
+        guardarCache({ ok: true, registros, rangos, lotes, loteActivo });
+      }
 
-    function limpiarFila(fila) {
-      if (!confirm(`¿Limpiar las 4 muestras y observaciones de esta fila en "${loteActivo}"?`)) return;
-      setMsg('Limpiando fila...');
-      llamarApi('limpiarMuestrasFila', { lote: loteActivo, fila })
-        .then(res => { aplicarRespuesta(res); setMsg('Fila limpiada'); })
-        .catch(err => setMsg('Error: ' + (err && err.message ? err.message : err)));
-    }
+      const sel = document.getElementById('selectorLote');
+      sel.innerHTML = lotes.length
+        ? lotes.map(l => `<option value="${escapeHtml(l)}" ${l === loteActivo ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')
+        : '<option value="">Sin lotes</option>';
 
-    document.getElementById('tempForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const loteElegido = document.getElementById('selectorLote').value || loteActivo;
-      const horarioCol = document.getElementById('horarioCol').value;
-      const data = {
-        lote: loteElegido,
-        fila: document.getElementById('fila').value || null,
-        fecha: document.getElementById('fecha').value,
-        edad: document.getElementById('edad').value,
-        horarioCol,
-        temperatura: document.getElementById('temperatura').value,
-        observaciones: horarioCol === '7' ? document.getElementById('observaciones').value : ''
-      };
-      setMsg(`Guardando en "${loteElegido}"...`);
-      llamarApi('guardarMuestra', { data })
-        .then(res => {
-          aplicarRespuesta(res);
-          document.getElementById('temperatura').value = '';
-          if (horarioCol === '7') document.getElementById('observaciones').value = '';
-          setMsg(`Muestra guardada en "${res.loteActivo}"`);
-        })
-        .catch(err => setMsg('Error: ' + (err && err.message ? err.message : err)));
-    });
-
-    sincronizarObservaciones();
-    cargarDatos('');
-  </script>
-</body>
-</html>
+      document.getElementById('tituloApp').textContent = loteActivo ? `Control Temp · ${loteActivo}` : 'Control Temp';
+      document.getElementById('lblDashLote').
