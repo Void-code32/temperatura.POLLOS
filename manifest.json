@@ -1,16 +1,26 @@
 {
-  "name": "Control Temp - Galpón SBR",
+  "name": "Control Temp - Galpón · SBR Edition",
   "short_name": "Control Temp",
-  "start_url": "./",
+  "description": "PWA de control de temperatura para galpón con caché y cola sin conexión.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#eef5f2",
-  "theme_color": "#059669",
+  "theme_color": "#047857",
+  "lang": "es",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23059669'/%3E%3Ccircle cx='64' cy='64' r='36' fill='none' stroke='%23fef3c7' stroke-width='6'/%3E%3Ccircle cx='64' cy='64' r='12' fill='%23fde68a'/%3E%3C/svg%3E",
-      "sizes": "128x128",
-      "type": "image/svg+xml"
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
