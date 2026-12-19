@@ -1,4 +1,4 @@
-const CACHE_NAME = 'control-temp-sbr-v1';
+const CACHE_NAME = 'control-temp-sbr-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -15,23 +15,27 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    )
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  // No cachear llamadas a la API de sincronización
-  if (req.url.includes('workers.dev') || req.url.includes('script.google.com')) return;
+  const url = req.url;
+  if (url.includes('workers.dev') || url.includes('script.google.com')) return;
 
-  event.respondWith(
-    caches.match(req).then(cached => {
-      const networkFetch = fetch(req)
+  const isDocOrManifest =
+    req.mode === 'navigate' ||
+    url.endsWith('/index.html') ||
+    url.endsWith('/manifest.json');
+
+  if (isDocOrManifest) {
+    event.respondWith(
+      fetch(req)
         .then(res => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -39,8 +43,21 @@ self.addEventListener('fetch', event => {
           }
           return res;
         })
-        .catch(() => cached);
-      return cached || networkFetch;
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(req).then(cached => {
+      if (cached) return cached;
+      return fetch(req).then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
+        }
+        return res;
+      });
     })
   );
 });
