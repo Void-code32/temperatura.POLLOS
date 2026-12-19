@@ -119,7 +119,6 @@
       z-index: 2;
     }
 
-    /* ENCABEZADO MÁS GRANDE */
     header {
       display: flex;
       justify-content: space-between;
@@ -368,6 +367,9 @@
   </div>
 
   <script>
+    // AQUÍ AGREGAS LA URL DE TU WORKER (sin barra "/" al final)
+    const API_URL = 'control.jhonnypolo2021.workers.dev';
+
     let registros = [], rangos = [], lotes = [], loteActivo = '';
     let chartProm = null, chartMuestras = null;
 
@@ -398,9 +400,35 @@
       if (!esUltima) input.value = '';
     }
 
+    async function llamarApi(accion, payload = {}) {
+      if (window.google && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
+          const runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject);
+          if (accion === 'obtenerDatos') runner.obtenerDatos(payload.lote || '');
+          else if (accion === 'crearPestanaLote') runner.crearPestanaLote(payload.nombre);
+          else if (accion === 'limpiarMuestrasFila') runner.limpiarMuestrasFila(payload.lote, payload.fila);
+          else if (accion === 'guardarMuestra') runner.guardarMuestra(payload.data);
+        });
+      }
+
+      if (!API_URL || API_URL.includes('PEGA_AQUI_LA_URL_DE_TU_WORKER')) {
+        throw new Error('Configura API_URL en index.html con la URL de tu Worker');
+      }
+
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: accion, ...payload })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
     function aplicarRespuesta(res) {
       if (!res) {
-        setMsg('Error: respuesta vacía de Apps Script');
+        setMsg('Error: respuesta vacía del servidor');
         return;
       }
       if (res.ok === false) {
@@ -432,15 +460,10 @@
     }
 
     function cargarDatos(lote) {
-      if (!(window.google && google.script && google.script.run)) {
-        setMsg('Abre esta app desde la URL /exec de Apps Script');
-        return;
-      }
       setMsg('Sincronizando con Google Sheets...');
-      google.script.run
-        .withSuccessHandler(aplicarRespuesta)
-        .withFailureHandler(err => setMsg('Error: ' + (err && err.message ? err.message : err)))
-        .obtenerDatos(lote || '');
+      llamarApi('obtenerDatos', { lote: lote || '' })
+        .then(aplicarRespuesta)
+        .catch(err => setMsg('Error: ' + (err && err.message ? err.message : err)));
     }
 
     function cambiarLote() {
@@ -453,14 +476,13 @@
       const nombre = prompt('Nombre de la nueva pestaña de lote (ej: Lote 11):');
       if (!nombre || !nombre.trim()) return;
       setMsg(`Creando pestaña "${nombre.trim()}"...`);
-      google.script.run
-        .withSuccessHandler(res => {
+      llamarApi('crearPestanaLote', { nombre: nombre.trim() })
+        .then(res => {
           aplicarRespuesta(res);
           limpiarForm();
           setMsg(`Lote "${res.loteActivo}" creado y seleccionado`);
         })
-        .withFailureHandler(err => setMsg('Error: ' + (err && err.message ? err.message : err)))
-        .crearPestanaLote(nombre.trim());
+        .catch(err => setMsg('Error: ' + (err && err.message ? err.message : err)));
     }
 
     function buscarRangoPorEdad(edad) {
@@ -576,10 +598,9 @@
     function limpiarFila(fila) {
       if (!confirm(`¿Limpiar las 4 muestras y observaciones de esta fila en "${loteActivo}"?`)) return;
       setMsg('Limpiando fila...');
-      google.script.run
-        .withSuccessHandler(res => { aplicarRespuesta(res); setMsg('Fila limpiada'); })
-        .withFailureHandler(err => setMsg('Error: ' + (err && err.message ? err.message : err)))
-        .limpiarMuestrasFila(loteActivo, fila);
+      llamarApi('limpiarMuestrasFila', { lote: loteActivo, fila })
+        .then(res => { aplicarRespuesta(res); setMsg('Fila limpiada'); })
+        .catch(err => setMsg('Error: ' + (err && err.message ? err.message : err)));
     }
 
     document.getElementById('tempForm').addEventListener('submit', e => {
@@ -596,15 +617,14 @@
         observaciones: horarioCol === '7' ? document.getElementById('observaciones').value : ''
       };
       setMsg(`Guardando en "${loteElegido}"...`);
-      google.script.run
-        .withSuccessHandler(res => {
+      llamarApi('guardarMuestra', { data })
+        .then(res => {
           aplicarRespuesta(res);
           document.getElementById('temperatura').value = '';
           if (horarioCol === '7') document.getElementById('observaciones').value = '';
           setMsg(`Muestra guardada en "${res.loteActivo}"`);
         })
-        .withFailureHandler(err => setMsg('Error: ' + (err && err.message ? err.message : err)))
-        .guardarMuestra(data);
+        .catch(err => setMsg('Error: ' + (err && err.message ? err.message : err)));
     });
 
     sincronizarObservaciones();
